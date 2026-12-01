@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function EnquiryForm({ compact = false }: { compact?: boolean }) {
+export default function EnquiryForm({ compact = false, inline = false }: { compact?: boolean; inline?: boolean }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [treatmentInterest, setTreatmentInterest] = useState("");
@@ -59,7 +59,16 @@ export default function EnquiryForm({ compact = false }: { compact?: boolean }) 
   };
 
   return (
-    <form onSubmit={handleSubmit} className={compact ? "flex flex-col gap-2" : "card flex flex-col gap-4"}>
+    <form
+      onSubmit={handleSubmit}
+      className={
+        compact
+          ? inline
+            ? "grid grid-cols-2 items-end gap-3 lg:flex lg:flex-row lg:gap-3"
+            : "flex flex-col gap-2"
+          : "card flex flex-col gap-4"
+      }
+    >
       {!compact && (
         <>
           <h3 className="heading-sm">Send an Enquiry</h3>
@@ -70,13 +79,13 @@ export default function EnquiryForm({ compact = false }: { compact?: boolean }) 
       {/* Honeypot hidden */}
       <input type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="enq-name">Name *</Label>
-        <Input id="enq-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="Your full name" />
+      <div className={`flex min-w-0 flex-col gap-2 ${inline ? "lg:flex-1" : ""}`}>
+        <Label htmlFor="enq-name" className={inline ? "text-sm font-medium text-slate-700" : undefined}>Name *</Label>
+        <Input id="enq-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="Your full name" className={inline ? "h-12 rounded-xl border-gray-200 bg-white px-4 py-3" : undefined} />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="enq-phone">Phone *</Label>
-        <Input id="enq-phone" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="+91-9876543210" pattern="^[\d\s\-\+\(\)]{10,20}$" />
+      <div className={`flex min-w-0 flex-col gap-2 ${inline ? "lg:flex-1" : ""}`}>
+        <Label htmlFor="enq-phone" className={inline ? "text-sm font-medium text-slate-700" : undefined}>Phone *</Label>
+        <Input id="enq-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="+91-9876543210" pattern="^[\d\s\-\+\(\)]{10,20}$" className={inline ? "h-12 rounded-xl border-gray-200 bg-white px-4 py-3" : undefined} />
         {!compact && <p className="text-xs text-zinc-400">10-20 chars, digits, +, -, spaces, ()</p>}
       </div>
       {!compact && (
@@ -92,12 +101,22 @@ export default function EnquiryForm({ compact = false }: { compact?: boolean }) 
       )}
 
       {message && (
-        <div className={`rounded-lg px-4 py-3 text-sm ${status === "success" ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400" : status === "error" ? "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400" : "bg-zinc-50 text-zinc-600"}`}>
+        <div className={`rounded-lg px-4 py-3 text-sm ${inline ? "col-span-2 lg:col-span-1" : ""} ${status === "success" ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400" : status === "error" ? "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400" : "bg-zinc-50 text-zinc-600"}`}>
           {message}
         </div>
       )}
 
-      <Button type="submit" disabled={status === "loading"} className={compact ? "h-9 w-full text-sm" : "w-full"}>
+      <Button
+        type="submit"
+        disabled={status === "loading"}
+        className={
+          inline
+            ? "col-span-2 h-12 w-full rounded-xl bg-[#0F1B2D] px-6 text-sm text-white hover:bg-[#172a45] lg:col-span-1 lg:w-auto"
+            : compact
+              ? "h-9 w-full text-sm"
+              : "w-full"
+        }
+      >
         {status === "loading" ? "Submitting..." : compact ? "Book Appointment" : "Submit Enquiry"}
       </Button>
       {!compact && <p className="text-xs text-zinc-400 text-center">By submitting you agree to be contacted. No medical data required here.</p>}

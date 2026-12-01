@@ -5,6 +5,9 @@ node_modules/
 .env
 .env.local
 .env.*.local
+# Named env files (backend/backend.env, admin-panel/admin.env, frontend/frontend.env.local) - repo is public
+*.env
+*.env.local
 
 # Build output
 .next/

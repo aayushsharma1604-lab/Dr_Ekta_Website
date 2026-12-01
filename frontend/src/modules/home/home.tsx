@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { Award, HeartHandshake } from "lucide-react";
 import { SITE_CONFIG, GALLERY_ITEMS, TEAM } from "@/shared/constants";
 import { getHome } from "@/lib/api/services/home";
 import { getClinicInfo } from "@/lib/api/services/clinic";
@@ -17,8 +19,8 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { StatsStrip } from "@/shared/components/layout";
 import { resolveArticleImage, resolveTestimonialImage, resolveMediaUrl, stripUrls } from "@/lib/media";
 
-/* ponytail: swap this file for the client's portrait — no code change needed. */
-const HERO_DOCTOR_IMAGE = "/hero-dr-ekta-portrait.jpg";
+const HERO_BACKGROUND_IMAGE = "/bg-hero.png";
+const HERO_DOCTOR_IMAGE = "/hero-transparent-bg.png";
 
 const SERVICE_IMAGES = [
   "/dental/service-cleaning.jpg",
@@ -203,74 +205,116 @@ export function Home() {
   }
 
   return (
-    <div className="home-shell min-h-screen bg-[#dbeafe]">
+    <div className="home-shell min-h-screen bg-[#0B1220]">
       {/* Hero */}
-      <section className="px-2 pt-2 sm:px-3 sm:pt-3">
-        <div className="relative mx-auto max-w-[1600px] overflow-hidden rounded-[28px] bg-slate-950">
-          <img
-            src="/dental/service-checkup.jpg"
-            alt="Modern dental care at Dr. Ekta Narula Dental Care"
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-slate-950/75" />
+      <section className="relative isolate min-h-screen overflow-hidden bg-[#0B1220]">
+        {/* bg-hero.png is already darkened and blurred, so the only overlay is a gradient keeping the headline legible */}
+        <Image
+          src={HERO_BACKGROUND_IMAGE}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1220]/85 via-[#0B1220]/45 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0B1220] to-transparent" />
 
-          <div className="relative z-10 mx-auto flex min-h-[620px] max-w-[1560px] flex-col px-5 pb-10 pt-28 sm:px-8 lg:min-h-[760px] lg:px-10 lg:pb-12 lg:pt-32">
-            <div className="grid flex-1 items-center gap-5 lg:grid-cols-12 lg:gap-8">
-              <div className="text-center lg:col-span-4 lg:text-left">
-                <div className="home-rise mb-6 flex justify-center sm:mb-8 lg:justify-start">
-                  <img
-                    src="/logo.png?v=4"
-                    alt="Dr. Ekta Narula's Dental Care & Implant Centre"
-                    className="h-auto w-56 object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.35)] sm:w-72 lg:w-80"
+        {/* Doctor cutout. Her visible figure occupies x 513..1253, y 912..2389 of the 1792x2390 canvas,
+            so the wrapper is sized to that box and the canvas is scaled/offset inside it (161.7% tall,
+            shifted -69.2% / -61.7%) to place her exactly on the right. Re-measure if the file changes.
+            On desktop the wrapper is 102% tall and pushed 14% below the section so her hands, which the
+            source image truncates at 91% of her height, are clipped away by overflow-hidden. */}
+        <div className="pointer-events-none absolute bottom-0 right-0 z-[1] hidden aspect-[741/1478] h-[102%] lg:right-[3%] lg:bottom-[-20%] lg:block">
+          <Image
+            src={HERO_DOCTOR_IMAGE}
+            alt="Dr. Ekta Narula, dental surgeon in New Delhi"
+            width={1792}
+            height={2390}
+            priority
+            sizes="(min-width: 1024px) 72vw, 110vw"
+            className="absolute left-[-69.2%] top-[-61.7%] h-[161.7%] w-auto max-w-none"
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col justify-start px-5 pb-10 pt-36 sm:px-8 sm:pt-40 lg:justify-center lg:px-12 lg:pb-12 lg:pt-44">
+          <div className="relative z-10 w-full max-w-[860px]">
+            <h1 className="home-rise max-w-[760px] text-5xl font-extrabold uppercase leading-[0.98] tracking-[-0.035em] text-white sm:text-2xl sm:leading-[1.05] lg:text-7xl xl:text-8xl">
+              Modern
+              <br />
+              Dentistry
+              <br />
+              With Gentle
+              <br />
+              Care.
+            </h1>
+            <p className="home-rise home-rise-delay-1 mt-5 hidden max-w-xl text-base leading-7 text-gray-300 sm:block sm:text-lg lg:mt-6 lg:text-xl lg:leading-8">
+              Expert dental care for healthy, confident smiles at every age—delivered with comfort, precision, and trust.
+            </p>
+            <div className="home-rise home-rise-delay-2 mt-8 hidden max-w-[800px] flex-wrap gap-3 lg:flex">
+              {["Cosmetic Dentistry", "Crowns and Bridges", "Dental Veneers", "Dental Xrays"].map((service) => (
+                <span
+                  key={service}
+                  className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur sm:py-3 sm:text-sm"
+                >
+                  {service}
+                </span>
+              ))}
+            </div>
+
+            <div className="relative min-h-[430px] sm:min-h-[480px] lg:hidden">
+              <div className="home-rise home-rise-delay-2 absolute left-0 top-3 z-10 flex max-w-[57%] flex-col items-start gap-3">
+                {["Cosmetic Dentistry", "Crowns and Bridges", "Dental Veneers", "Dental Xrays"].map((service) => (
+                  <span
+                    key={service}
+                    className="inline-flex max-w-full items-center whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur sm:px-5 sm:text-xs"
+                  >
+                    {service}
+                  </span>
+                ))}
+              </div>
+              <div className="absolute inset-y-0 right-0 w-[57%] overflow-visible rounded-t-[120px] rounded-b-3xl border border-[#d6bb82]/80 bg-slate-900/70 shadow-xl">
+                <div className="absolute inset-0 overflow-hidden rounded-t-[119px] rounded-b-[22px]">
+                  <Image
+                    src={HERO_DOCTOR_IMAGE}
+                    alt="Dr. Ekta Narula, dental surgeon in New Delhi"
+                    fill
+                    sizes="(min-width: 640px) 42vw, 57vw"
+                    className="origin-bottom scale-[1.25] object-cover object-top"
                   />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1220] via-[#0B1220]/80 to-transparent px-3 pb-4 pt-12 text-center">
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-white/65">Chief Dentist</p>
+                    <p className="mt-1 text-base font-bold text-white sm:text-lg">Dr. Ekta Narula</p>
+                  </div>
                 </div>
-                <h1 className="home-rise max-w-[720px] text-[34px] font-bold uppercase leading-[0.92] tracking-[-0.02em] [word-spacing:0.12em] text-white sm:text-[52px] lg:text-[52px] xl:text-[56px]">
-                  Modern dentistry
-                  <br />
-                  with gentle care.
-                </h1>
-                <p className="home-rise home-rise-delay-1 mt-6 max-w-[430px] text-base leading-7 text-white/85">
-                  Expert dental care for healthy, confident smiles at every age—delivered with comfort, precision, and trust.
-                </p>
-                <div className="home-rise home-rise-delay-2 mt-8 hidden max-w-[560px] flex-wrap items-center justify-center gap-2 sm:flex lg:justify-start">
-                  {treatments.slice(0, 4).map((treatment, index) => (
-                    <Link
-                      key={treatment.slug}
-                      href={`/treatments/${treatment.slug}`}
-                      className={`inline-flex items-center rounded-full px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors sm:text-xs ${
-                        index === 0
-                          ? "bg-white text-slate-900 hover:bg-slate-100"
-                          : "bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20"
-                      }`}
-                    >
-                      {treatment.title}
-                    </Link>
-                  ))}
+                <div className="absolute -left-5 top-[46%] z-20 flex flex-col items-center rounded-xl border border-white/20 bg-slate-900/80 px-2.5 py-2 text-center text-white shadow-lg backdrop-blur-md">
+                  <span className="mb-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#c39b54] text-white">
+                    <Award size={16} aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-bold leading-tight">15+</span>
+                  <span className="text-[10px] leading-tight">Years</span>
+                </div>
+                <div className="absolute -right-4 top-[17%] z-20 flex items-center gap-2 rounded-xl border border-[#d6bb82]/70 bg-slate-900/85 px-2.5 py-2 text-white shadow-lg backdrop-blur-md">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#c39b54] text-white">
+                    <HeartHandshake size={16} aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-semibold leading-tight">Gentle<br />Care</span>
                 </div>
               </div>
+            </div>
 
-              <div className="grid flex-1 grid-cols-1 items-stretch gap-3 sm:gap-6 lg:col-span-8 lg:grid-cols-8">
-                <div className="home-rise home-rise-delay-1 relative order-1 lg:order-none lg:col-span-5">
-                  <div className="overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-white/20">
-                    <img
-                      src={HERO_DOCTOR_IMAGE}
-                      alt="Dr. Ekta Narula, dental surgeon in New Delhi"
-                      className="h-48 w-full object-cover object-center sm:h-[340px] lg:h-[420px]"
-                    />
-                  </div>
+            <div
+              id="book-appointment"
+              className="home-rise home-rise-delay-3 relative z-20 mt-7 w-full rounded-2xl bg-white p-5 shadow-2xl sm:mt-8 sm:p-6 lg:mt-6 lg:w-[calc(100%+180px)]"
+            >
+              <div className="grid gap-5 lg:grid-cols-[235px_minmax(0,1fr)] lg:items-end lg:gap-6">
+                <div>
+                  <h2 className="text-xl font-bold text-[#0F1B2D] sm:text-2xl">Book an appointment</h2>
+                  <p className="mt-1 text-sm leading-5 text-slate-600">
+                    Leave your number — we call back within one working day.
+                  </p>
                 </div>
-
-                <div className="home-rise home-rise-delay-2 order-2 lg:order-none lg:col-span-3">
-                  <div id="book-appointment" className="scroll-mt-24 rounded-xl bg-white p-3 sm:p-4">
-                    <h2 className="text-base font-bold text-slate-900">Book an appointment</h2>
-                    <p className="mt-0.5 text-[12px] leading-4 text-slate-600">
-                      Leave your number — we call back within one working day.
-                    </p>
-                    <div className="mt-2.5">
-                      <EnquiryForm compact />
-                    </div>
-                  </div>
-                </div>
+                <EnquiryForm compact inline />
               </div>
             </div>
           </div>
@@ -787,7 +831,7 @@ function extractYoutubeId(url: string): string | null {
       if (m) return m[1];
       if (/^[a-zA-Z0-9_-]{11}$/.test(decoded.trim())) return decoded.trim();
     }
-  } catch {}
+  } catch { }
   try {
     const u = new URL(url);
     if (u.hostname.includes("youtu.be")) {
