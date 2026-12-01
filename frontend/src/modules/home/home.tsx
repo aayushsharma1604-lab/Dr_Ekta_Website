@@ -19,7 +19,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { StatsStrip } from "@/shared/components/layout";
 import { resolveArticleImage, resolveTestimonialImage, resolveMediaUrl, stripUrls } from "@/lib/media";
 
-const HERO_BACKGROUND_IMAGE = "/bg-hero.png";
+const HERO_BACKGROUND_IMAGE = "/hero-bg.png";
 const HERO_DOCTOR_IMAGE = "/hero-transparent-bg.png";
 
 const SERVICE_IMAGES = [
@@ -229,11 +229,11 @@ export function Home() {
           <Image
             src={HERO_DOCTOR_IMAGE}
             alt="Dr. Ekta Narula, dental surgeon in New Delhi"
-            width={1792}
+            width={1992}
             height={2390}
             priority
             sizes="(min-width: 1024px) 72vw, 110vw"
-            className="absolute left-[-69.2%] top-[-61.7%] h-[161.7%] w-auto max-w-none"
+            className="absolute left-[-69.2%] top-[-61.7%] right-[11.7%]  h-[161.7%] w-auto max-w-none"
           />
         </div>
 
@@ -291,7 +291,7 @@ export function Home() {
                   <span className="mb-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#c39b54] text-white">
                     <Award size={16} aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-bold leading-tight">15+</span>
+                  <span className="text-[11px] font-bold leading-tight">25</span>
                   <span className="text-[10px] leading-tight">Years</span>
                 </div>
                 <div className="absolute -right-4 top-[17%] z-20 flex items-center gap-2 rounded-xl border border-[#d6bb82]/70 bg-slate-900/85 px-2.5 py-2 text-white shadow-lg backdrop-blur-md">
