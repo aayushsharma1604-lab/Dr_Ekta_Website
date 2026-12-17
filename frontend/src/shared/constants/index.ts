@@ -1,3 +1,5 @@
+import { formatClinicTimings, formatClinicTimingsText } from "@/lib/clinicHours";
+
 export const SITE_CONFIG = {
   name: "Dr. Ekta Narula Dental Care",
   description:
@@ -16,9 +18,8 @@ export const SITE_CONFIG = {
     country: "India",
   },
   clinicTimings: {
-    morning: "09:00 AM - 02:00 PM",
-    evening: "Closed",
-    sunday: "Closed",
+    lines: formatClinicTimings(),
+    summary: formatClinicTimingsText(),
   },
   social: {
     instagram: "https://instagram.com/drektanarula",

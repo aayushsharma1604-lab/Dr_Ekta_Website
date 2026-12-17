@@ -348,7 +348,7 @@ function ClassicProfile({ member, reviews }: { member: TeamMember; reviews: Test
               <h3 className="heading-sm">Clinic details</h3>
               <p className="body-sm mt-3">{member.location || "New Rajinder Nagar, New Delhi"}</p>
               <p className="body-sm">{FB.phone}</p>
-              <p className="body-sm">{FB.clinicTimings.morning}</p>
+              <p className="body-sm">{FB.clinicTimings.summary}</p>
             </div>
             <div className="rounded-2xl bg-slate-950 p-6 text-white">
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">Private consultation</p>

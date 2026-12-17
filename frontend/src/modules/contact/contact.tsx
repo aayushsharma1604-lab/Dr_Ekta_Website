@@ -24,7 +24,7 @@ export function Contact() {
   const pincode = clinic?.address?.pincode || FB.address.pincode;
   const phone = clinic?.phones?.[0] || FB.phone;
   const email = clinic?.email || FB.email;
-  const timingWeek = clinic?.timings?.length ? clinic.timings.filter((t) => !t.isClosed).map((t) => `${t.day}: ${t.open}-${t.close}`).slice(0, 1).join(" ") : FB.clinicTimings.morning;
+  const timingLines = FB.clinicTimings.lines;
   const mapsUrl = FB.googleMaps;
 
   return (
@@ -104,8 +104,9 @@ export function Contact() {
                 <div>
                   <h3 className="heading-sm">Clinic Timings</h3>
                   <div className="body-sm mt-1 space-y-1">
-                    <p><span className="font-medium text-slate-800">Monday – Saturday:</span> {timingWeek}</p>
-                    <p><span className="font-medium text-slate-800">Sunday:</span> {FB.clinicTimings.sunday}</p>
+                    {timingLines.map((line) => (
+                      <p key={line.days}><span className="font-medium text-slate-800">{line.days}:</span> {line.time}</p>
+                    ))}
                   </div>
                 </div>
               </div>

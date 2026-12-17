@@ -57,7 +57,7 @@ export default function Footer() {
   const address = clinic?.address?.street
     ? `${clinic.address.street}, ${clinic.address.city} - ${clinic.address.pincode}`
     : `${FB.address.street}, ${FB.address.area}, ${FB.address.city} - ${FB.address.pincode}`;
-  const timing = clinic?.timings?.[0]?.open ? `${clinic.timings[0].open} - ${clinic.timings[0].close}` : FB.clinicTimings.morning;
+  const timing = FB.clinicTimings.summary;
   const socials = clinic?.socialLinks?.length ? clinic.socialLinks : [{ platform: "instagram", url: FB.social.instagram }, { platform: "youtube", url: FB.social.youtube }];
 
   /* CMS socialLinks win; the config is the fallback; empty means "not set yet". */

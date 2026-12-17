@@ -87,12 +87,20 @@ export function LocalBusinessSchema() {
       latitude: 28.6386,
       longitude: 77.1867,
     },
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      opens: "09:00",
-      closes: "14:00",
-    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday"],
+        opens: "10:30",
+        closes: "20:00",
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        opens: "14:00",
+        closes: "20:00",
+      },
+    ],
     image: SITE_CONFIG.ogImage,
     priceRange: "$$",
     aggregateRating: {

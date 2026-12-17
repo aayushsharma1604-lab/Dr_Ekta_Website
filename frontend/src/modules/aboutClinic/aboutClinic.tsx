@@ -66,7 +66,7 @@ const HIGHLIGHTS = [
   {
     icon: "schedule",
     title: "By appointment only",
-    text: `Morning ${SITE_CONFIG.clinicTimings.morning} · Evening ${SITE_CONFIG.clinicTimings.evening}`,
+    text: SITE_CONFIG.clinicTimings.summary,
   },
   {
     icon: "location_on",

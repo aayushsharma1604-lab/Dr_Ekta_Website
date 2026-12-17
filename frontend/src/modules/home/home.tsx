@@ -181,8 +181,7 @@ export function Home() {
 
   const sitePhone = clinic?.phones?.[0] || SITE_CONFIG.phone;
   const siteAddress = clinic?.address?.street ? `${clinic.address.street}, ${clinic.address.city} - ${clinic.address.pincode}` : `${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.area}, ${SITE_CONFIG.address.city} - ${SITE_CONFIG.address.pincode}`;
-  const mondayTiming = clinic?.timings?.find((t) => t.day === "monday");
-  const clinicTiming = mondayTiming ? `${mondayTiming.open} - ${mondayTiming.close}` : SITE_CONFIG.clinicTimings.morning;
+  const timingLines = SITE_CONFIG.clinicTimings.lines;
 
   if (loading) {
     return (
@@ -787,7 +786,7 @@ export function Home() {
             <p className="mt-5 max-w-[520px] text-sm leading-6 text-slate-700 sm:text-base sm:leading-7">A tranquil sanctuary in New Rajinder Nagar, New Delhi.</p>
             <div className="mt-8 space-y-4">
               <div className="flex items-start gap-4"><span className="material-icons text-slate-700">location_on</span><div><p className="text-sm font-semibold text-slate-900">Address</p><p className="text-xs leading-5 text-slate-600">{siteAddress}</p></div></div>
-              <div className="flex items-start gap-4"><span className="material-icons text-slate-700">schedule</span><div><p className="text-sm font-semibold text-slate-900">Clinic timings</p><p className="text-xs leading-5 text-slate-600">Monday - Saturday: {clinicTiming}</p><p className="text-xs leading-5 text-slate-600">Sunday: {SITE_CONFIG.clinicTimings.sunday}</p></div></div>
+              <div className="flex items-start gap-4"><span className="material-icons text-slate-700">schedule</span><div><p className="text-sm font-semibold text-slate-900">Clinic timings</p>{timingLines.map((line) => <p key={line.days} className="text-xs leading-5 text-slate-600">{line.days}: {line.time}</p>)}</div></div>
               <div className="flex items-start gap-4"><span className="material-icons text-slate-700">call</span><div><p className="text-sm font-semibold text-slate-900">Contact</p><p className="text-xs leading-5 text-slate-600">{sitePhone}</p></div></div>
               <div className="flex items-start gap-4"><span className="material-icons text-slate-700">train</span><div><p className="text-sm font-semibold text-slate-900">How to reach</p><p className="text-xs leading-5 text-slate-600">Rajender Nagar Metro Station (Yellow Line) - 5 min walk</p></div></div>
             </div>
