@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Award, HeartHandshake } from "lucide-react";
+import { Award, Heart } from "lucide-react";
 import { SITE_CONFIG, GALLERY_ITEMS, TEAM } from "@/shared/constants";
 import { getHome } from "@/lib/api/services/home";
 import { getClinicInfo } from "@/lib/api/services/clinic";
@@ -16,6 +16,7 @@ import WhatsAppButton from "@/shared/components/cta/WhatsAppButton";
 import { BeforeAfterSlider } from "@/shared/components/gallery";
 import { BookingChat } from "@/shared/components/chat/BookingChat";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { HERO_SERVICES, HeroServiceIcon, type HeroService } from "./heroServices";
 import { StatsStrip } from "@/shared/components/layout";
 import { resolveArticleImage, resolveTestimonialImage, resolveMediaUrl, stripUrls } from "@/lib/media";
 
@@ -97,6 +98,9 @@ export function Home() {
   const [clinic, setClinic] = useState<ClinicInfo | null>(null);
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
   const galleryRef = useRef<HTMLDivElement>(null);
+  const bookingRef = useRef<HTMLDivElement>(null);
+  /* null until the visitor picks one */
+  const [service, setService] = useState<HeroService | null>(null);
 
   /* auto-slide the mobile before/after carousel every 3s — always forward, card by card, loops at end */
   const galleryIndexRef = useRef(0);
@@ -236,9 +240,9 @@ export function Home() {
           />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col justify-start px-5 pb-10 pt-36 sm:px-8 sm:pt-40 lg:justify-center lg:px-12 lg:pb-12 lg:pt-44">
-          <div className="relative z-10 w-full max-w-[860px]">
-            <h1 className="home-rise max-w-[760px] text-5xl font-extrabold uppercase leading-[0.98] tracking-[-0.035em] text-white sm:text-2xl sm:leading-[1.05] lg:text-7xl xl:text-8xl">
+        <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col justify-start px-4 pb-7 pt-32 sm:px-8 sm:pt-40 lg:px-12 lg:pb-5 lg:pt-[180px]">
+          <div className="relative z-10 w-full max-w-[860px] max-lg:max-w-none">
+            <h1 className="home-rise text-5xl font-extrabold uppercase leading-[0.98] tracking-[-0.035em] text-white sm:text-6xl lg:text-[length:clamp(56px,min(9.5vh,6vw),90px)]">
               Modern
               <br />
               Dentistry
@@ -247,73 +251,90 @@ export function Home() {
               <br />
               Care.
             </h1>
-            <p className="home-rise home-rise-delay-1 mt-5 hidden max-w-xl text-base leading-7 text-gray-300 sm:block sm:text-lg lg:mt-6 lg:text-xl lg:leading-8">
+            <p className="home-rise home-rise-delay-1 mt-5 hidden max-w-[640px] text-base lg:max-w-[min(640px,46vw)] leading-7 text-gray-300 sm:block sm:text-lg lg:text-xl lg:leading-8">
               Expert dental care for healthy, confident smiles at every age—delivered with comfort, precision, and trust.
             </p>
-            <div className="home-rise home-rise-delay-2 mt-8 hidden max-w-[800px] flex-wrap gap-3 lg:flex">
-              {["Cosmetic Dentistry", "Crowns and Bridges", "Dental Veneers", "Dental Xrays"].map((service) => (
-                <span
-                  key={service}
-                  className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur sm:py-3 sm:text-sm"
-                >
-                  {service}
-                </span>
-              ))}
-            </div>
 
-            <div className="relative min-h-[430px] sm:min-h-[480px] lg:hidden">
-              <div className="home-rise home-rise-delay-2 absolute left-0 top-3 z-10 flex max-w-[57%] flex-col items-start gap-3">
-                {["Cosmetic Dentistry", "Crowns and Bridges", "Dental Veneers", "Dental Xrays"].map((service) => (
-                  <span
-                    key={service}
-                    className="inline-flex max-w-full items-center whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur sm:px-5 sm:text-xs"
-                  >
-                    {service}
-                  </span>
+            {/* Mobile: service list beside the doctor card */}
+            <div className="home-rise home-rise-delay-2 mt-6 flex gap-7 lg:hidden">
+              <ul className="min-w-0 flex-1 divide-y divide-white/15">
+                {HERO_SERVICES.map((item) => (
+                  <li key={item.label}>
+                    <button
+                      type="button"
+                      aria-pressed={service?.label === item.label}
+                      onClick={() => {
+                        setService(item);
+                        bookingRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }}
+                      className={`flex h-[46px] w-full items-center text-left text-sm font-semibold leading-4 ${service?.label === item.label ? "text-[#deb267]" : "text-white"}`}
+                    >
+                      {item.label}
+                    </button>
+                  </li>
                 ))}
-              </div>
-              <div className="absolute inset-y-0 right-0 w-[57%] overflow-visible rounded-t-[120px] rounded-b-3xl border border-[#d6bb82]/80 bg-slate-900/70 shadow-xl">
-                <div className="absolute inset-0 overflow-hidden rounded-t-[119px] rounded-b-[22px]">
+              </ul>
+
+              {/* Image offsets frame her head and shoulders in the 184x414 arch of the design. */}
+              <div className="relative h-[414px] w-[51%] max-w-[260px] shrink-0">
+                <div className="absolute inset-0 overflow-hidden border border-[#c39b54]/80 bg-[#0f1a2d] shadow-xl [border-radius:50%_50%_20px_20px/22%_22%_20px_20px]">
                   <Image
                     src={HERO_DOCTOR_IMAGE}
                     alt="Dr. Ekta Narula, dental surgeon in New Delhi"
-                    fill
-                    sizes="(min-width: 640px) 42vw, 57vw"
-                    className="origin-bottom scale-[1.25] object-cover object-top"
+                    width={1792}
+                    height={2390}
+                    sizes="(min-width: 640px) 620px, 125vw"
+                    className="absolute left-[-65%] top-[-27%] h-auto w-[239%] max-w-none"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1220] via-[#0B1220]/80 to-transparent px-3 pb-4 pt-12 text-center">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-white/65">Chief Dentist</p>
-                    <p className="mt-1 text-base font-bold text-white sm:text-lg">Dr. Ekta Narula</p>
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0f1a2d] from-40% via-[#0f1a2d]/85 to-transparent px-2 pb-4 pt-16 text-center">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75">Chief Dentist</p>
+                    <p className="mt-1 text-[17px] font-bold text-white">Dr. Ekta Narula</p>
                   </div>
                 </div>
-                <div className="absolute -left-5 top-[46%] z-20 flex flex-col items-center rounded-xl border border-white/20 bg-slate-900/80 px-2.5 py-2 text-center text-white shadow-lg backdrop-blur-md">
-                  <span className="mb-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#c39b54] text-white">
+                <div className="absolute -left-2.5 top-[63%] z-20 flex w-[54px] flex-col items-center rounded-xl border border-[#c39b54]/70 bg-[#111b30]/90 py-2 text-center text-white shadow-lg">
+                  <span className="mb-1 flex h-7 w-7 items-center justify-center rounded-lg bg-[#c39b54]">
                     <Award size={16} aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-bold leading-tight">25</span>
-                  <span className="text-[10px] leading-tight">Years</span>
+                  <span className="text-xs font-bold leading-[15px]">25<br />Years</span>
                 </div>
-                <div className="absolute -right-4 top-[17%] z-20 flex items-center gap-2 rounded-xl border border-[#d6bb82]/70 bg-slate-900/85 px-2.5 py-2 text-white shadow-lg backdrop-blur-md">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#c39b54] text-white">
-                    <HeartHandshake size={16} aria-hidden="true" />
+                <div className="absolute -right-3 top-[8%] z-20 flex items-center gap-2 rounded-xl border border-[#c39b54]/70 bg-[#111b30]/90 py-2 pl-2 pr-3 text-white shadow-lg">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#c39b54]">
+                    <Heart size={16} aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-semibold leading-tight">Gentle<br />Care</span>
+                  <span className="whitespace-nowrap text-xs font-semibold leading-[15px]">Gentle<br />Care</span>
                 </div>
               </div>
+            </div>
+
+            {/* Desktop: service strip */}
+            <div role="group" aria-label="Treatment" className="home-rise home-rise-delay-2 relative z-20 mt-7 hidden w-[min(1040px,68vw)] grid-cols-9 divide-x divide-white/15 overflow-hidden rounded-2xl border border-white/20 bg-[#172033]/80 backdrop-blur lg:grid">
+              {HERO_SERVICES.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  aria-pressed={service?.label === item.label}
+                  onClick={() => setService(item)}
+                  className={`flex min-h-[104px] min-w-0 flex-col items-center gap-2 px-0.5 pb-2 pt-4 text-white transition-colors ${service?.label === item.label ? "bg-white/15" : "hover:bg-white/10"}`}
+                >
+                  <HeroServiceIcon service={item} />
+                  <span className="flex flex-1 items-center text-center text-[11px] font-semibold leading-[14px] xl:text-[13px] xl:leading-4">{item.label}</span>
+                </button>
+              ))}
             </div>
 
             <div
               id="book-appointment"
-              className="home-rise home-rise-delay-3 relative z-20 mt-7 w-full rounded-2xl bg-white p-5 shadow-2xl sm:mt-8 sm:p-6 lg:mt-6 lg:w-[calc(100%+180px)]"
+              ref={bookingRef}
+              className="home-rise home-rise-delay-3 relative z-20 mt-[23px] w-full rounded-[20px] bg-white p-5 shadow-2xl sm:p-6 lg:mt-5 lg:w-[min(1040px,68vw)]"
             >
-              <div className="grid gap-5 lg:grid-cols-[235px_minmax(0,1fr)] lg:items-end lg:gap-6">
+              <div className="grid gap-4 xl:grid-cols-[235px_minmax(0,1fr)] xl:items-end xl:gap-6">
                 <div>
-                  <h2 className="text-xl font-bold text-[#0F1B2D] sm:text-2xl">Book an appointment</h2>
+                  <h2 className="text-[22px] font-bold leading-7 text-[#0F1B2D] lg:text-2xl">Book an appointment</h2>
                   <p className="mt-1 text-sm leading-5 text-slate-600">
                     Leave your number — we call back within one working day.
                   </p>
                 </div>
-                <EnquiryForm compact inline />
+                <EnquiryForm compact inline getInterest={() => service?.treatments} />
               </div>
             </div>
           </div>
@@ -610,7 +631,7 @@ export function Home() {
                     <div className="mb-4 flex gap-1">
                       {[...Array(5)].map((_, i) => (<span key={i} className="material-icons text-base text-amber-700">star</span>))}
                     </div>
-                    <p className="break-words text-sm leading-6 text-slate-700">&ldquo;{text}&rdquo;</p>
+                    <p className="[overflow-wrap:anywhere] text-sm leading-6 text-slate-700">&ldquo;{text}&rdquo;</p>
                     <div className="mt-5 flex items-center gap-3">
                       {photo ? (
                         <img src={photo} alt={t.patientDisplayName} className="h-10 w-10 rounded-full object-cover" />

@@ -28,7 +28,7 @@ export default function Header() {
   if (pathname === "/") {
     return (
       <header className="absolute inset-x-0 top-0 z-50">
-        <div className="mx-auto max-w-[1600px] px-5 py-5 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-[1600px] px-5 py-3 sm:px-8 sm:py-5 lg:px-12">
           <div className="flex min-h-10 items-center justify-center gap-3">
             <nav className="hidden min-w-0 flex-1 items-center justify-center gap-6 overflow-hidden 2xl:flex" aria-label="Primary">
               {NAVIGATION.map((item) => (
@@ -59,7 +59,8 @@ export default function Header() {
               </button>
             </div>
           </div>
-          <div className="mt-3 ml-0 flex items-center lg:ml-37">
+          {/* lines the logo up with the hero headline (max-w-7xl inside this max-w-[1600px] bar) */}
+          <div className="ml-0 flex items-center sm:mt-3 lg:ml-[max(0px,calc((min(100vw,1600px)-1280px)/2-12px))]">
             <Link href="/" className="flex min-w-0 items-center gap-3 sm:gap-4">
               <Image
                 src="/logo-mark.png"

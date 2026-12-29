@@ -412,7 +412,7 @@ The first dental visit is usually short and gentle:
 • A gentle cleaning to remove plaque
 • Fluoride treatment if appropriate
 • Discussion of teething, thumb-sucking, and oral hygiene habits
-• X-rays only if clinically necessary
+• RVG intra oral scanning only if clinically necessary
 
 The goal is to make the experience positive and comfortable for your child.
 
@@ -604,7 +604,7 @@ Don't let myths prevent you from taking care of your teeth. If you have question
 For most people with good oral health, visiting the dentist every six months is sufficient. These visits include:
 • Comprehensive examination of teeth, gums, and oral tissues
 • Professional cleaning to remove plaque and tartar
-• X-rays as needed to detect hidden problems
+• RVG intra oral scanning as needed to detect hidden problems
 • Fluoride treatment to strengthen enamel
 • Oral cancer screening
 
@@ -664,9 +664,9 @@ Every six months is a good starting point, but Dr. Ekta will recommend the ideal
 
 Dr. Ekta will review your medical history, current medications, and any dental concerns. This helps her understand your overall health and tailor your treatment accordingly.
 
-## Step 2: Digital X-Rays
+## Step 2: RVG intra oral scanning
 
-If this is your first visit or if X-rays are due, digital X-rays will be taken. Modern digital X-rays use very low radiation and provide instant, detailed images of your teeth, roots, and jawbone.
+If this is your first visit or if it is due, RVG intra oral scanning will be done. Modern RVG intra oral scanning uses very low radiation and provides instant, detailed images of your teeth, roots, and jawbone.
 
 ## Step 3: Oral Examination
 

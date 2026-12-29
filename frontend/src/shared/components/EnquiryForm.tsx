@@ -9,7 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function EnquiryForm({ compact = false, inline = false }: { compact?: boolean; inline?: boolean }) {
+type Props = {
+  compact?: boolean;
+  inline?: boolean;
+  /** Candidate treatment titles for a picker rendered outside this form. */
+  getInterest?: () => string[] | undefined;
+};
+
+export default function EnquiryForm({ compact = false, inline = false, getInterest }: Props) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [treatmentInterest, setTreatmentInterest] = useState("");
@@ -17,6 +24,16 @@ export default function EnquiryForm({ compact = false, inline = false }: { compa
   const [treatments, setTreatments] = useState<{ id: string; _id?: string; title: string }[]>(FB_TREAT.map((t) => ({ id: t.id, title: t.title })));
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [phonePlaceholder, setPhonePlaceholder] = useState("+91-9876543210");
+
+  /* the side-by-side inputs on phones are too narrow for the +91 form */
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 1023px)");
+    const sync = () => setPhonePlaceholder(inline && narrow.matches ? "98765 43210" : "+91-9876543210");
+    sync();
+    narrow.addEventListener("change", sync);
+    return () => narrow.removeEventListener("change", sync);
+  }, [inline]);
 
   useEffect(() => {
     getTreatments({ page: 1, limit: 50 })
@@ -37,11 +54,15 @@ export default function EnquiryForm({ compact = false, inline = false }: { compa
     }
     setStatus("loading");
     setMessage("");
+    /* fallback treatments have no _id and the API rejects non-database ids */
+    const picked = getInterest?.()
+      ?.map((title) => treatments.find((t) => t._id && t.title === title)?._id)
+      .find(Boolean);
     try {
       const res = await submitEnquiry({
         name,
         phone,
-        treatmentInterest: treatmentInterest || undefined,
+        treatmentInterest: picked || treatmentInterest || undefined,
         honeypot,
       });
       setStatus("success");
@@ -85,7 +106,7 @@ export default function EnquiryForm({ compact = false, inline = false }: { compa
       </div>
       <div className={`flex min-w-0 flex-col gap-2 ${inline ? "lg:flex-1" : ""}`}>
         <Label htmlFor="enq-phone" className={inline ? "text-sm font-medium text-slate-700" : undefined}>Phone *</Label>
-        <Input id="enq-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="+91-9876543210" pattern="^[\d\s\-\+\(\)]{10,20}$" className={inline ? "h-12 rounded-xl border-gray-200 bg-white px-4 py-3" : undefined} />
+        <Input id="enq-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder={phonePlaceholder} pattern="^[\d\s\-\+\(\)]{10,20}$" className={inline ? "h-12 rounded-xl border-gray-200 bg-white px-4 py-3" : undefined} />
         {!compact && <p className="text-xs text-zinc-400">10-20 chars, digits, +, -, spaces, ()</p>}
       </div>
       {!compact && (

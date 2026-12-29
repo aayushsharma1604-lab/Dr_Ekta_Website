@@ -192,7 +192,7 @@ const TREATMENTS = [
     sections: {
       what: "Gum treatment (scaling, root planing and periodontal therapy) treats gingivitis and periodontitis.",
       who: "Anyone with bleeding gums, recession, or drifting teeth; diabetics especially benefit.",
-      procedure: "Charting and X-rays, ultrasonic scaling, root planing, then 3–6 month maintenance visits.",
+      procedure: "Charting and RVG intra oral scanning, ultrasonic scaling, root planing, then 3–6 month maintenance visits.",
       pain: "Comfortable; sensitive areas can be numbed on request.",
       recovery: "Gums remain tender for 1–2 days after deep cleaning.",
       duration: "30–60 minutes per session.",
@@ -248,7 +248,7 @@ const TREATMENTS = [
     benefits: ["Ends recurring swelling", "Protects neighbouring molar", "Sterile surgical protocol", "Quick, managed recovery"],
     sections: {
       what: "Surgical removal of impacted or infected third molars under local anaesthesia, guided by imaging.",
-      who: "Anyone with pain, repeated infections, or an X-ray showing an impacted wisdom tooth.",
+      who: "Anyone with pain, repeated infections, or RVG intra oral scanning showing an impacted wisdom tooth.",
       procedure: "Imaging and difficulty assessment, sterile removal under anaesthesia, absorbable sutures, follow-up at 5–7 days.",
       pain: "Numb during surgery; 2–4 days of swelling managed with medication.",
       recovery: "Soft diet and no smoking for 72 hours; sutures dissolve or are removed within a week.",
@@ -268,7 +268,7 @@ const TREATMENTS = [
     sections: {
       what: "Systematic restoration of all upper and lower teeth to rebuild function, comfort and appearance.",
       who: "Patients with severe wear, multiple missing teeth, or long-standing bite collapse.",
-      procedure: "Full records (impressions, X-rays, photos), a diagnostic wax-up, staged treatment of implants, crowns, bridges or dentures.",
+      procedure: "Full records (impressions, RVG intra oral scanning, photos), a diagnostic wax-up, staged treatment of implants, crowns, bridges or dentures.",
       pain: "Each stage is done under anaesthesia; mild soreness between stages.",
       recovery: "Progressive; most routines continue between staged visits.",
       duration: "6 weeks to 6 months, depending on the stages involved.",
