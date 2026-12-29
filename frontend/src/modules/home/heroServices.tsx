@@ -62,7 +62,7 @@ export const HERO_SERVICES: HeroService[] = [
   },
   {
     label: "Pediatric Dentistry",
-    treatments: ["Pediatric Dentistry", "Children's Dentistry"],
+    treatments: ["Pediatric Dentistry", "Children's Dentistry", "Pediatric and Preventive Dentistry (Dentistry in Children)"],
     icon: (
       <>
         <path d={TOOTH} />
@@ -72,7 +72,7 @@ export const HERO_SERVICES: HeroService[] = [
   },
   {
     label: "Minor Oral Surgery",
-    treatments: ["Minor Oral Surgery"],
+    treatments: ["Minor Oral Surgery", "Minor Oral Surgeries"],
     icon: <path d="M3 21l8-8M11 13l7.500-10c2.500 1 3 3.500 1.500 5.500L14 16l-3-3ZM3 21c1.500.5 3 0 4-1l5-5" />,
   },
 ];

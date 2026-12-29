@@ -56,7 +56,7 @@ export default function EnquiryForm({ compact = false, inline = false, getIntere
     setMessage("");
     /* fallback treatments have no _id and the API rejects non-database ids */
     const picked = getInterest?.()
-      ?.map((title) => treatments.find((t) => t._id && t.title === title)?._id)
+      ?.map((title) => treatments.find((t) => t._id && t.title.trim().toLowerCase() === title.toLowerCase())?._id)
       .find(Boolean);
     try {
       const res = await submitEnquiry({
