@@ -70,7 +70,8 @@ const config = {
   // Comma-separated allowlist, e.g. "https://site.com,https://admin.site.com" (F31)
   frontendOrigins: (process.env.FRONTEND_URL || 'http://localhost:3000')
     .split(',')
-    .map(s => s.trim())
+    // Browsers send origins without a trailing slash, so drop any typed in the env
+    .map(s => s.trim().replace(/\/+$/, ''))
     .filter(Boolean)
 };
 
