@@ -21,6 +21,21 @@ export function setTokens({ accessToken: at, refreshToken: rt }) {
   }
 }
 
+// "Remember me" bookkeeping. Without it, a browser-session cookie marks the
+// sign-in, so closing the browser ends it.
+export function startSession({ sessionExpiresAt, remember }) {
+  if (sessionExpiresAt) localStorage.setItem('sessionExpiresAt', sessionExpiresAt);
+  localStorage.setItem('rememberMe', remember ? '1' : '0');
+  document.cookie = remember ? 'adminSession=; path=/; max-age=0' : 'adminSession=1; path=/; SameSite=Lax';
+}
+
+export function isSessionOver() {
+  if (!localStorage.getItem('accessToken')) return true;
+  const end = Date.parse(localStorage.getItem('sessionExpiresAt') || '');
+  if (end && Date.now() >= end) return true;
+  return localStorage.getItem('rememberMe') === '0' && !document.cookie.split('; ').includes('adminSession=1');
+}
+
 export function getAccessToken() { return accessToken || (typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null); }
 export function getRefreshToken() { return refreshToken || (typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null); }
 export function clearTokens() {
@@ -29,6 +44,9 @@ export function clearTokens() {
   if (typeof window !== 'undefined') {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
+    localStorage.removeItem('sessionExpiresAt');
+    localStorage.removeItem('rememberMe');
+    document.cookie = 'adminSession=; path=/; max-age=0';
   }
 }
 

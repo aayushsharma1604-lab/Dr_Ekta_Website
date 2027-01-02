@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const dispatch = useAppDispatch();
   const router = useRouter();
   const { loading, error, user, accessToken } = useAppSelector((s) => s.auth);
@@ -21,7 +22,7 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    dispatch(loginRequest({ email, password }));
+    dispatch(loginRequest({ email, password, rememberMe }));
   };
 
   return (
@@ -116,11 +117,10 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
+            <div className="text-sm">
               <label className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-                <input type="checkbox" className="rounded border-zinc-300" /> Remember me
+                <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="rounded border-zinc-300" /> Remember me for 5 days
               </label>
-              <a href="#" className="font-medium text-blue-600 hover:text-blue-700">Forgot password?</a>
             </div>
 
             <button

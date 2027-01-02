@@ -7,6 +7,16 @@ const { validators } = require('../middlewares/validate.middleware');
 const { logger } = require('../utils/logger');
 const authService = require('../services/authService');
 
+// Without "Remember me" the cookie is dropped when the browser closes
+const setRefreshCookie = (res, { refreshToken, sessionExpiresAt, remember }) => {
+  res.cookie('refreshToken', refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    ...(remember ? { expires: sessionExpiresAt } : {})
+  });
+};
+
 /**
  * POST /api/admin/auth/login
  * Login with email, password
@@ -16,20 +26,19 @@ const login = asyncHandler(async (req, res) => {
   const ip = req.ip;
   const userAgent = req.get('user-agent') || '';
 
-  const result = await authService.login(email, password, ip, userAgent);
+  const remember = req.body.rememberMe === true;
+
+  const result = await authService.login(email, password, ip, userAgent, remember);
 
   // Set refresh token as httpOnly cookie (optional, also returned in body)
-  res.cookie('refreshToken', result.refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  });
+  setRefreshCookie(res, result);
 
   res.json({
     user: result.user,
     accessToken: result.accessToken,
-    refreshToken: result.refreshToken
+    refreshToken: result.refreshToken,
+    sessionExpiresAt: result.sessionExpiresAt,
+    remember: result.remember
   });
 });
 
@@ -49,14 +58,9 @@ const refresh = asyncHandler(async (req, res) => {
 
   const tokens = await authService.refreshAccessToken(refreshToken, ip, userAgent);
 
-  res.cookie('refreshToken', tokens.refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  });
+  setRefreshCookie(res, tokens);
 
-  res.json({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+  res.json(tokens);
 });
 
 /**

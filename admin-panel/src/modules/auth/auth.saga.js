@@ -1,5 +1,5 @@
 import { call, put, takeLatest, all } from 'redux-saga/effects';
-import { api, setTokens, clearTokens } from '@/lib/api';
+import { api, setTokens, clearTokens, startSession } from '@/lib/api';
 import { loginRequest, loginSuccess, loginFailure, logoutRequest, logoutSuccess, refreshRequest, refreshSuccess } from './auth.slice';
 import { toast } from 'sonner';
 
@@ -9,6 +9,7 @@ function* login(action) {
     const res = yield call(api.post, '/api/auth/login', action.payload);
     const data = res.data; // { user, accessToken, refreshToken }
     setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+    startSession(data);
     yield put(loginSuccess(data));
     toast.success('Welcome back!');
   } catch (e) {

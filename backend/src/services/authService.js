@@ -10,14 +10,28 @@ const { AppError } = require('../middlewares/errorHandler.middleware');
 /**
  * Generate access and refresh token pair
  * @param {User} user - User document
+ * @param {Date} [sessionExpiresAt] - Neither token outlives this
  * @returns {Object} Token pair
  */
-function generateTokens(user) {
+function generateTokens(user, sessionExpiresAt) {
   const payload = { sub: user._id.toString(), email: user.email, jti: require('crypto').randomBytes(16).toString('hex') };
-  const accessToken = jwt.sign(payload, jwtConfig.accessSecret, { expiresIn: jwtConfig.accessExpiry });
-  const refreshToken = jwt.sign(payload, jwtConfig.refreshSecret, { expiresIn: jwtConfig.refreshExpiry });
-  return { accessToken, refreshToken };
+  const sign = (secret, expiresIn) => {
+    const token = jwt.sign(payload, secret, { expiresIn });
+    if (!sessionExpiresAt) return token;
+    const end = Math.floor(sessionExpiresAt.getTime() / 1000);
+    const { exp, ...claims } = jwt.decode(token);
+    return exp <= end ? token : jwt.sign({ ...claims, exp: end }, secret);
+  };
+  return {
+    accessToken: sign(jwtConfig.accessSecret, jwtConfig.accessExpiry),
+    refreshToken: sign(jwtConfig.refreshSecret, sessionExpiresAt ? REMEMBERED_MS / 1000 : jwtConfig.refreshExpiry)
+  };
 }
+
+// How long a sign-in lasts, counted from the login itself
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REMEMBERED_MS = 5 * DAY_MS;
+const NOT_REMEMBERED_MS = DAY_MS;
 
 /**
  * Hash a token for storage
@@ -62,7 +76,7 @@ function verifyRefreshToken(token) {
  * @param {string} userAgent - Client user agent
  * @returns {Promise<Object>} Login result with tokens
  */
-async function login(email, password, ip, userAgent) {
+async function login(email, password, ip, userAgent, remember = false) {
   try {
     // Normalize exactly how the User model stores email (lowercase + trim,
     // dots preserved) so lookup can't miss due to case/whitespace.
@@ -88,19 +102,24 @@ async function login(email, password, ip, userAgent) {
     }
 
     await user.resetLoginAttempts();
-    const { accessToken, refreshToken } = generateTokens(user);
+    const sessionExpiresAt = new Date(Date.now() + (remember ? REMEMBERED_MS : NOT_REMEMBERED_MS));
+    const { accessToken, refreshToken } = generateTokens(user, sessionExpiresAt);
 
     // Store refresh token hash
     const tokenHash = hashToken(refreshToken);
     await RefreshToken.create({
       tokenHash,
       userId: user._id,
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      expiresAt: sessionExpiresAt,
+      sessionExpiresAt,
+      remember,
       ip,
       userAgent
     });
 
     return {
+      sessionExpiresAt,
+      remember,
       user: { id: user._id, name: user.name, email: user.email },
       accessToken,
       refreshToken
@@ -140,18 +159,23 @@ async function refreshAccessToken(refreshToken, ip, userAgent) {
 
   // Rotate refresh token - revoke old, issue new
   await storedToken.revoke();
-  const { accessToken, refreshToken: newRefreshToken } = generateTokens(user);
+  // Refreshing never extends a sign-in (older tokens keep their own expiry)
+  const sessionExpiresAt = storedToken.sessionExpiresAt || storedToken.expiresAt;
+  const remember = storedToken.sessionExpiresAt ? storedToken.remember : true;
+  const { accessToken, refreshToken: newRefreshToken } = generateTokens(user, sessionExpiresAt);
   
   const newTokenHash = hashToken(newRefreshToken);
   await RefreshToken.create({
     tokenHash: newTokenHash,
     userId: user._id,
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    expiresAt: sessionExpiresAt,
+    sessionExpiresAt,
+    remember,
     ip,
     userAgent
   });
 
-  return { accessToken, refreshToken: newRefreshToken };
+  return { accessToken, refreshToken: newRefreshToken, sessionExpiresAt, remember };
 }
 
 /**

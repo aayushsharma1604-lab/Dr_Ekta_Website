@@ -29,6 +29,14 @@ const refreshTokenSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  // End of the whole sign-in, fixed at login and carried over on every refresh
+  sessionExpiresAt: {
+    type: Date
+  },
+  remember: {
+    type: Boolean,
+    default: false
+  },
   revoked: {
     type: Boolean,
     default: false,
