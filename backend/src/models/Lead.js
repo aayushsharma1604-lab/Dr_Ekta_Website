@@ -25,7 +25,7 @@ const leadSchema = new mongoose.Schema({
   source: {
     type: String,
     required: true,
-    enum: ['enquiry_form', 'practo_click', 'phone_click'],
+    enum: ['enquiry_form', 'practo_click', 'phone_click', 'practo'],
     index: true
   },
   locationId: {

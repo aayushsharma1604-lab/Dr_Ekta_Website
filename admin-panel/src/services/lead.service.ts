@@ -20,7 +20,7 @@ export interface Lead {
   name: string;
   phone: string;
   treatmentInterest?: string | Record<string, unknown> | null;
-  source: 'enquiry_form' | 'practo_click' | 'phone_click' | string;
+  source: 'enquiry_form' | 'practo_click' | 'phone_click' | 'practo' | string;
   locationId?: string | null;
   date?: string;
   leadStatus: 'new' | 'contacted' | 'scheduled' | 'completed' | 'lost' | string;

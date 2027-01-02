@@ -3,8 +3,9 @@
  */
 const { asyncHandler } = require('../middlewares/errorHandler.middleware');
 const { validators } = require('../middlewares/validate.middleware');
-const { NotFoundError } = require('../middlewares/errorHandler.middleware');
+const { NotFoundError, AppError } = require('../middlewares/errorHandler.middleware');
 const leadService = require('../services/leadService');
+const patientImport = require('../services/patientImportService');
 
 /**
  * GET /api/admin/leads - List leads with filters and pagination
@@ -153,7 +154,39 @@ const deleteLead = asyncHandler(async (req, res) => {
   res.json({ message: 'Lead deleted successfully' });
 });
 
+/**
+ * POST /api/admin/leads - Add one patient
+ */
+const addPatient = asyncHandler(async (req, res) => {
+  res.status(201).json(await patientImport.addPatient(req.body || {}));
+});
+
+/**
+ * POST /api/admin/leads/import - Add patients from CSV text
+ */
+const importPatients = asyncHandler(async (req, res) => {
+  res.json(await patientImport.importPatients(req.body?.csv));
+});
+
+/**
+ * POST /api/admin/leads/bulk-delete - Delete several leads at once
+ */
+const deleteLeads = asyncHandler(async (req, res) => {
+  const ids = req.body?.ids;
+  const valid = Array.isArray(ids) && ids.length > 0 && ids.length <= 100 &&
+    ids.every((id) => typeof id === 'string' && /^[a-f\d]{24}$/i.test(id));
+  if (!valid) {
+    throw new AppError('Select between 1 and 100 leads to delete', 400, 'VALIDATION_ERROR');
+  }
+
+  const { deletedCount } = await require('../models').Lead.deleteMany({ _id: { $in: ids } });
+  res.json({ deleted: deletedCount });
+});
+
 module.exports = {
+  deleteLeads,
+  addPatient,
+  importPatients,
   getLeads,
   getLeadStats,
   exportLeads,

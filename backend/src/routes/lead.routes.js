@@ -15,6 +15,11 @@ router.use(authMiddleware);
 router.get('/stats', leadController.getLeadStats);
 router.get('/export', leadController.exportLeads);
 
+// Patients added by hand or from a CSV file
+router.post('/import', leadController.importPatients);
+router.post('/', leadController.addPatient);
+router.post('/bulk-delete', leadController.deleteLeads);
+
 // Lead CRUD (pagination capped at 100 - F16)
 router.get('/', validators.pagination, leadController.getLeads);
 router.get('/:id', leadController.getLead);
