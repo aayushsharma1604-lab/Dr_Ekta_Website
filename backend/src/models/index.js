@@ -20,6 +20,8 @@ const AnalyticsEvent = require('./AnalyticsEvent');
 const Announcement = require('./Announcement');
 const Location = require('./Location');
 const TeamMember = require('./TeamMember');
+const PressMention = require('./PressMention');
+const MediaKit = require('./MediaKit');
 
 module.exports = {
   User,
@@ -40,5 +42,7 @@ module.exports = {
   AnalyticsEvent,
   Announcement,
   Location,
-  TeamMember
+  TeamMember,
+  PressMention,
+  MediaKit
 };

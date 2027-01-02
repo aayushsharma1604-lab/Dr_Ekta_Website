@@ -2,6 +2,7 @@
 
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { toast } from "sonner";
+import { AccountSettings } from "./AccountSettings";
 
 export default function SettingsPage() {
   return (
@@ -12,42 +13,7 @@ export default function SettingsPage() {
           <p className="text-sm text-zinc-500">Manage admin account and site settings</p>
         </div>
 
-        {/* Profile */}
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <h3 className="mb-4 font-semibold text-zinc-900 dark:text-white">Admin Profile</h3>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Full Name</label>
-              <input defaultValue="Dr. Ekta Narula" className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Email</label>
-              <input defaultValue="admin@drektanarula.com" className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" />
-            </div>
-          </div>
-          <button onClick={() => toast.success("Profile saved")} className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Save Profile</button>
-        </div>
-
-        {/* Change Password */}
-        {/* <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <h3 className="mb-4 font-semibold text-zinc-900 dark:text-white">Change Password</h3>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Current Password</label>
-              <input type="password" className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" />
-            </div>
-            <div />
-            <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">New Password</label>
-              <input type="password" className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Confirm New Password</label>
-              <input type="password" className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" />
-            </div>
-          </div>
-          <button onClick={() => toast.success("Password updated")} className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Update Password</button>
-        </div> */}
+        <AccountSettings />
 
         {/* Website Info */}
         <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">

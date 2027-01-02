@@ -72,7 +72,7 @@ const listMedia = asyncHandler(async (req, res) => {
   const result = await mediaService.listMedia({
     page: parseInt(page),
     limit: parseInt(limit),
-    userId: req.user._id,
+    // one shared library: every admin account sees every upload
     mimeType
   });
 

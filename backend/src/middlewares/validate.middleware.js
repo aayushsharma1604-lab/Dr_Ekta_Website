@@ -617,6 +617,33 @@ const validators = {
     handleValidationErrors
   ],
 
+  // PressMention ("In the Media")
+  pressMention: [
+    body('type').isIn(['article', 'podcast', 'magazine', 'video', 'award']).withMessage('Invalid type'),
+    body('title').isString().trim().notEmpty().withMessage('Title required'),
+    body('publication').isString().trim().notEmpty().withMessage('Publication required'),
+    body('date').isISO8601().withMessage('Valid date required'),
+    body('url').isURL({ protocols: ['http', 'https'], require_protocol: true }).withMessage('Link must start with http:// or https://'),
+    body('image').optional({ nullable: true }).isMongoId().withMessage('Invalid MediaAsset ID'),
+    body('excerpt').optional().isString().trim().isLength({ max: 600 }),
+    body('featured').optional().isBoolean(),
+    body('status').optional().isIn(['draft', 'published']).withMessage('Status must be draft or published'),
+    handleValidationErrors
+  ],
+
+  pressMentionUpdate: [
+    body('type').optional().isIn(['article', 'podcast', 'magazine', 'video', 'award']).withMessage('Invalid type'),
+    body('title').optional().isString().trim().notEmpty().withMessage('Title required'),
+    body('publication').optional().isString().trim().notEmpty().withMessage('Publication required'),
+    body('date').optional().isISO8601().withMessage('Valid date required'),
+    body('url').optional().isURL({ protocols: ['http', 'https'], require_protocol: true }).withMessage('Link must start with http:// or https://'),
+    body('image').optional({ nullable: true }).isMongoId().withMessage('Invalid MediaAsset ID'),
+    body('excerpt').optional().isString().trim().isLength({ max: 600 }),
+    body('featured').optional().isBoolean(),
+    body('status').optional().isIn(['draft', 'published']).withMessage('Status must be draft or published'),
+    handleValidationErrors
+  ],
+
   // Announcement
   announcement: [
     body('title').isString().trim().isLength({ min: 1, max: 200 }).withMessage('Title required'),

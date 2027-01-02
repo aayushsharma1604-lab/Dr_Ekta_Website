@@ -18,6 +18,7 @@ export const NAV_ITEMS = [
   { label: "Our Team", href: "/team", icon: "Users" },
   { label: "Gallery", href: "/gallery", icon: "Image" },
   { label: "Media", href: "/media", icon: "Image" },
+  { label: "Press Mentions", href: "/press-mentions", icon: "Newspaper" },
   // { label: "Homepage", href: "/homepage", icon: "LayoutDashboard" },
   // { label: "Profile", href: "/profile", icon: "Users" },
   // { label: "Redirects", href: "/redirects", icon: "ArrowRightLeft" },

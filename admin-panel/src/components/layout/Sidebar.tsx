@@ -20,6 +20,7 @@ import {
   Settings,
   ArrowRightLeft,
   BarChart3,
+  Newspaper,
   LogOut,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import { logoutRequest } from "@/modules/auth/auth.slice";
 import { useRouter } from "next/navigation";
 
 const iconMap: Record<string, React.ReactNode> = {
+  Newspaper: <Newspaper size={18} />,
   LayoutDashboard: <LayoutDashboard size={18} />,
   Calendar: <Calendar size={18} />,
   Users: <Users size={18} />,

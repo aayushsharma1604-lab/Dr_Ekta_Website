@@ -21,7 +21,8 @@ type Article = {
   // optional fields — shown only if your API returns them
   views?: number;
   seoScore?: number;
-  coverImage?: string;
+  // the API populates this with the media asset; older records may hold a URL
+  coverImage?: { _id?: string; url?: string; optimizedUrl?: string } | string | null;
   seo?: { ogImage?: { _id?: string; url?: string; optimizedUrl?: string } | string } | null;
 };
 
@@ -36,7 +37,12 @@ function resolveCoverImage(a: Article): string | null {
       if (url) return url;
     }
   }
-  if (a.coverImage && (/^https?:\/\//i.test(a.coverImage) || a.coverImage.startsWith("/"))) return a.coverImage;
+  const cover = a.coverImage;
+  if (typeof cover === "string") {
+    if (/^https?:\/\//i.test(cover) || cover.startsWith("/")) return cover;
+  } else if (cover) {
+    return cover.optimizedUrl || cover.url || null;
+  }
   return null;
 }
 
@@ -243,9 +249,9 @@ function layoutBodyTemplate(l: string): string {
       }
     } else {
       // legacy coverImage field
-      const legacy = (a as unknown as { coverImage?: string }).coverImage;
-      if (legacy) setCoverImage({ id: null, url: legacy });
-      else setCoverImage({ id: null, url: "" });
+      const legacy = a.coverImage;
+      if (typeof legacy === "string") setCoverImage({ id: null, url: legacy });
+      else setCoverImage({ id: legacy?._id || null, url: legacy?.url || legacy?.optimizedUrl || "" });
     }
     setSeoTitle((a as unknown as { seo?: { metaTitle?: string } }).seo?.metaTitle || "");
     setSeoDescription((a as unknown as { seo?: { metaDescription?: string } }).seo?.metaDescription || "");

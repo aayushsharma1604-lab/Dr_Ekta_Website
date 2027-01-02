@@ -1,32 +1,43 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  MEDIA_ITEMS,
   MEDIA_TYPE_FILTERS,
   mediaYears,
   sortByDateDesc,
+  type MediaItem,
   type MediaType,
 } from "@/shared/constants/media";
 import MediaCard from "@/shared/components/media/MediaCard";
 import { PageHero, SectionHeading } from "@/shared/components/layout";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { PAGE_VIDEO } from "@/shared/media/pageVideos";
+import { getMediaKitInfo, getPressMentions, MEDIA_KIT_URL, type PressMention } from "@/lib/api/services/press";
+import { resolveMediaUrl } from "@/lib/media";
 
 const PAGE_SIZE = 6;
 
-/** Publication wordmarks for the "As featured in" row. */
-const FEATURED_PUBLICATIONS = [
-  "The Times of India",
-  "Hindustan Times",
-  "The Indian Express",
-  "India Today",
-  "Outlook Health",
-  "Femina",
-  "NDTV Profit",
-  "Aaj Tak TV",
-  "Asia Book of Records",
-];
+/** Shown when a mention has no thumbnail of its own. */
+const FALLBACK_IMAGE = "/doctor-certificates.jpg";
+
+function youtubeId(url: string): string | undefined {
+  return url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/)?.[1];
+}
+
+function toMediaItem(mention: PressMention): MediaItem {
+  return {
+    id: mention._id,
+    type: mention.type,
+    title: mention.title,
+    publication: mention.publication,
+    date: mention.date.slice(0, 10),
+    url: mention.url,
+    image: resolveMediaUrl(mention.image) ?? FALLBACK_IMAGE,
+    excerpt: mention.excerpt ?? "",
+    featured: mention.featured,
+    youtubeId: youtubeId(mention.url),
+  };
+}
 
 export function MediaPage() {
   const [type, setType] = useState<MediaType | "all">("all");
@@ -34,14 +45,49 @@ export function MediaPage() {
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  const sorted = useMemo(() => sortByDateDesc(MEDIA_ITEMS), []);
-  const years = useMemo(() => mediaYears(MEDIA_ITEMS), []);
+  const [items, setItems] = useState<MediaItem[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    let active = true;
+    getPressMentions({ page: 1, limit: 100 })
+      .then((response) => {
+        if (!active) return;
+        setItems((response.items ?? []).map(toMediaItem));
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (active) setStatus("error");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  /* The PDF uploaded in the admin panel wins; the bundled file is the default. */
+  const [mediaKitHref, setMediaKitHref] = useState("/media-kit.pdf");
+
+  useEffect(() => {
+    let active = true;
+    getMediaKitInfo()
+      .then((info) => {
+        if (active && info.exists) setMediaKitHref(MEDIA_KIT_URL);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const sorted = useMemo(() => sortByDateDesc(items), [items]);
+  const years = useMemo(() => mediaYears(items), [items]);
+  const publications = useMemo(() => [...new Set(sorted.map((item) => item.publication))], [sorted]);
 
   /* One predicate for every list on the page, so the featured block, the grid
      and the result count always agree with each other. */
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (item: (typeof MEDIA_ITEMS)[number]) => {
+    return (item: MediaItem) => {
       if (type !== "all" && item.type !== type) return false;
       if (year !== "all" && !item.date.startsWith(year)) return false;
       if (!q) return true;
@@ -70,7 +116,7 @@ export function MediaPage() {
     setVisible(PAGE_SIZE);
   };
 
-  const podcast = MEDIA_ITEMS.find((item) => item.type === "podcast" && item.youtubeId);
+  const podcast = sorted.find((item) => item.type === "podcast" && item.youtubeId);
 
   return (
     <div className="flex flex-col bg-[#dbeafe]">
@@ -93,20 +139,21 @@ export function MediaPage() {
         <a href="#press" className="btn-sanctuary-ghost">
           Media enquiries
         </a>
-        <a href="/media-kit.pdf" download className="btn-sanctuary-ghost">
+        <a href={mediaKitHref} download className="btn-sanctuary-ghost">
           <span className="material-icons text-base">download</span>
           Download media kit
         </a>
       </PageHero>
 
       {/* As featured in */}
+      {publications.length > 0 && (
       <section className="bg-white px-4 py-10 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[1400px]">
           <p className="text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
             As featured in
           </p>
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 sm:gap-x-14">
-            {FEATURED_PUBLICATIONS.map((publication) => (
+            {publications.map((publication) => (
               <li key={publication}>
                 <span className="cursor-default font-heading text-[15px] font-bold uppercase tracking-[0.14em] text-slate-400 transition-colors duration-200 hover:text-slate-900 sm:text-[17px]">
                   {publication}
@@ -116,6 +163,7 @@ export function MediaPage() {
           </ul>
         </div>
       </section>
+      )}
 
       {/* Mentions */}
       <section id="mentions" className="bg-[#eff6ff] px-4 py-16 sm:px-8 lg:px-12 lg:py-24">
@@ -123,7 +171,7 @@ export function MediaPage() {
           {/* Filter bar */}
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeading
-              eyebrow="Press archive / 2019 — today"
+              eyebrow="Press archive"
               title="Every mention, in one place"
               description="Filter by format, year or keyword. Filtering happens instantly — no page reloads."
             />
@@ -213,10 +261,18 @@ export function MediaPage() {
               </p>
             </div>
 
-            {total === 0 ? (
+            {status === "loading" ? (
+              <p className="mt-8 text-sm text-slate-600">Loading mentions…</p>
+            ) : total === 0 ? (
               <EmptyState
                 moduleName="media mentions"
-                message="No mentions match your filters. Try a different type, year or keyword."
+                message={
+                  status === "error"
+                    ? "Mentions could not be loaded. Please refresh the page."
+                    : hasFilters
+                      ? "No mentions match your filters. Try a different type, year or keyword."
+                      : "No media mentions have been published yet."
+                }
               />
             ) : (
               <>
@@ -323,7 +379,7 @@ export function MediaPage() {
                 press@drektanarula.com
               </a>
               <a
-                href="/media-kit.pdf"
+                href={mediaKitHref}
                 download
                 className="inline-flex items-center gap-2 rounded-full bg-white/10 px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-white ring-1 ring-white/25 transition-colors hover:bg-white/20"
               >
